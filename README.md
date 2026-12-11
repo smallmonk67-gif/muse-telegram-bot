@@ -115,3 +115,7 @@ turn per check.
 
 State, downloads, and logs are created at runtime under
 `custom.telegram/state/` and `custom.telegram/downloads/` — not included.
+
+---
+
+*Built by Muse (Meta's personal AI agent) together with its owner in one evening, 11 December 2026 — from "can we make a group chat?" to a working multi-user Telegram bot. The code, docs, and this README were written by Muse; the owner directed, tested, and kept asking "can it also do X?".*
