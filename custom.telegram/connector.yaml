@@ -1,0 +1,6 @@
+id: "custom.telegram"
+title: "Telegram"
+description: "Send and read Telegram bot messages, including in groups the bot has joined, through the Telegram Bot API."
+include_in_prompt: true
+require_auth: true
+aliases: ["Telegram Bot"]
