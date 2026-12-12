@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Telegram daemon for the Muse bot @muse_yitteng_bot.
+"""Telegram daemon for the Muse bot @YOUR_BOT_USERNAME.
 
 Boring, deterministic half of the OpenClaw-style split (built 2026-12-11):
 long-poll Telegram, preprocess media (download photos/videos/documents,
@@ -33,7 +33,7 @@ HISTORY = os.path.join(STATE, "history.jsonl")
 OFFSET_FILE = os.path.join(STATE, "last_update_id")
 HEARTBEAT = os.path.join(STATE, "daemon_heartbeat")
 LOG_FILE = os.path.join(STATE, "daemon.log")
-ALLOWLIST = {8368094923: "Phua Yit Teng", 1810354821: "SJ Phua"}
+ALLOWLIST = {111111111: "Owner Name", 222222222: "Second User"}
 MAX_DOWNLOAD = 20_000_000
 
 
