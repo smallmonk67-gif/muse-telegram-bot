@@ -67,7 +67,7 @@ turn per check.
      settings commands, and file-delivery rules. Adapt names/IDs.
    - `custom.telegram/CONNECTOR.md`: reference doc; update IDs as you verify.
 5. **Transcription (optional but recommended):** create
-   `~/workspace/whisper-venv/`, pip-install `vosk` and `faster-whisper`
+   `~/workspace/whisper-venv/`, pip-install `vosk`, `faster-whisper`, and `yt-dlp` (YouTube captions/audio; use `--no-check-certificates` if the proxy cert blocks it)
    into it, download `vosk-model-small-en-us-0.15` to
    `~/workspace/models/` (and optionally Whisper tiny as fallback).
    Keep everything under home/workspace — system installs may be wiped
