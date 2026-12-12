@@ -175,7 +175,7 @@ def main():
     p = sub.add_parser("sendstream")
     p.add_argument("--chat-id", required=True)
     p.add_argument("--file", required=True, help="file with full reply text/HTML")
-    p.add_argument("--delay", type=float, default=0.8)
+    p.add_argument("--delay", type=float, default=1.0)
     p.add_argument("--reply-to", type=int, default=None)
 
     p = sub.add_parser("sendlocation")
@@ -315,6 +315,9 @@ def main():
         # chunk so the reply appears line by line, final edit is full text.
         full = open(args.file).read().strip()
         chunks = [c for c in re.split(r"(?<=\n)", full) if c.strip()]
+        while len(chunks) > 15:  # cap edits, merge pairs
+            chunks = [chunks[i] + (chunks[i+1] if i+1 < len(chunks) else "")
+                      for i in range(0, len(chunks), 2)]
         if len(chunks) < 2:
             chunks = [full[i:i+120] for i in range(0, len(full), 120)]
         plain = lambda t: re.sub(r"<[^>]+>", "", t)
