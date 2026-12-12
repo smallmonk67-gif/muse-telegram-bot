@@ -24,6 +24,9 @@ except OSError:
     sys.exit(0)
 
 log(f"watchdog starting, pid {os.getpid()}")
+started = time.time()  # revival counts as activity: idle clock runs from
+                       # max(last message, watchdog start), else a watchdog
+                       # restarted after idle-exit kills the daemon at once
 while True:
     try:
         age = int(time.time()) - int(open(HB).read().strip())
@@ -35,7 +38,7 @@ while True:
                             if os.path.exists(os.path.join(STATE, f)))
     except Exception:
         last_activity = time.time()
-    if time.time() - last_activity > IDLE_LIMIT:
+    if time.time() - max(last_activity, started) > IDLE_LIMIT:
         log("idle over 2h, stopping daemon and watchdog so the VM can sleep")
         subprocess.run(["pkill", "-f", "telegram_daemon.py"])
         break
