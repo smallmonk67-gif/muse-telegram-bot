@@ -51,6 +51,8 @@ while True:
     if idle_hours not in (0, "infinite", None) and \
             time.time() - last_activity > float(idle_hours) * 3600:
         log(f"idle over {idle_hours}h, stopping daemon and watchdog so the VM can sleep")
+        with open(os.path.join(STATE, "idle_shutdown"), "w") as f:
+            f.write(str(int(time.time())))  # hook: intentional, do not revive
         subprocess.run(["pkill", "-f", "telegram_daemon.py"])
         break
     if age > 35:

@@ -38,6 +38,15 @@ if [[ -f "$HEARTBEAT" ]]; then
 fi
 case "$HB" in ''|*[!0-9]*) HB=0 ;; esac
 AGE=$(( NOW - HB ))
+# Intentional idle shutdown (watchdog 2h idle exit): do not revive.
+# Marker is cleared by the daemon on its next start.
+if [[ -f "$STATE_DIR/idle_shutdown" ]]; then
+  MARKER="$(cat "$STATE_DIR/idle_shutdown" 2>/dev/null || echo 0)"
+  case "$MARKER" in ''|*[!0-9]*) MARKER=0 ;; esac
+  if [[ "$MARKER" -ge "$HB" ]]; then
+    silent "telegram daemon intentionally idle-shut-down, not reviving"
+  fi
+fi
 if [[ "$AGE" -gt 35 ]]; then
   LAST_WAKE="$(hook_state_get | jq -r '.last_daemon_dead_wake // 0')"
   case "$LAST_WAKE" in ''|*[!0-9]*) LAST_WAKE=0 ;; esac

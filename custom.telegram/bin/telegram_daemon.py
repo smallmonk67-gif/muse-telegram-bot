@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Telegram daemon for the Muse bot @YOUR_BOT_USERNAME.
+"""Telegram daemon for the Muse bot @muse_yitteng_bot.
 
 Boring, deterministic half of the OpenClaw-style split (built 2026-12-11):
 long-poll Telegram, preprocess media (download photos/videos/documents,
@@ -33,7 +33,7 @@ HISTORY = os.path.join(STATE, "history.jsonl")
 OFFSET_FILE = os.path.join(STATE, "last_update_id")
 HEARTBEAT = os.path.join(STATE, "daemon_heartbeat")
 LOG_FILE = os.path.join(STATE, "daemon.log")
-ALLOWLIST = {111111111: "Owner Name"}  # TODO: your Telegram user ID(s)
+ALLOWLIST = {8368094923: "Phua Yit Teng", 1810354821: "SJ Phua"}
 MAX_DOWNLOAD = 20_000_000
 
 
@@ -56,7 +56,7 @@ def heartbeat():
 
 
 def heartbeat_thread():
-    # the owner asked for faster revival 2026-12-11: heartbeat every 10s from a
+    # Yit asked for faster revival 2026-12-11: heartbeat every 10s from a
     # thread, so long preprocessing no longer looks like death and the
     # hook can use a 35s dead threshold.
     while True:
@@ -90,7 +90,7 @@ def load_settings():
 
 
 def transcribe(path):
-    # Engine is switchable by the owner via Telegram /transcription command;
+    # Engine is switchable by Yit via Telegram /transcription command;
     # settings.json is re-read per message so changes apply immediately.
     engine = load_settings().get("transcription_engine", "vosk")
     if engine == "whisper":
