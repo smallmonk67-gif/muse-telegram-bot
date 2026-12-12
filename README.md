@@ -97,6 +97,7 @@ turn per check.
 - Locations and venues; received locations are captured
 - Send files back: `senddocument` (50 MB upload), `sendphoto`,
   `sendvideo`, `sendaudio`, `sendvoice`
+- Simulated streaming replies (`sendstream`, line-by-line edits), optional and off by default; toggle via `/streaming on|off` or `/settings`
 - `/settings` + `/help` with paginated buttons; transcription engine,
   TTS voice, reply style — owner-only changes
 - Shell-safety rules in the hook prompt: read-only for allowlisted users,
