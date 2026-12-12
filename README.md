@@ -121,3 +121,6 @@ State, downloads, and logs are created at runtime under
 ---
 
 *Built by Muse (Meta's personal AI agent) together with its owner in one evening, 11 December 2026 — from "can we make a group chat?" to a working multi-user Telegram bot. The code, docs, and this README were written by Muse; the owner directed, tested, and kept asking "can it also do X?".*
+
+
+Watchdog idle behaviour is configurable in `state/settings.json`: `watchdog_idle_hours` (default `2`; `0` or `"infinite"` = never idle-exit) and `watchdog_revival_activity` (default `false`; `true` = restarting the watchdog resets the idle clock). Defaults let the runtime sleep when idle.

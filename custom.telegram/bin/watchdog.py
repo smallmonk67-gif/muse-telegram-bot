@@ -1,14 +1,22 @@
 #!/usr/bin/env python3
 """Keepalive watchdog: checks daemon heartbeat every 30s, restarts daemon
 if stale. Plain Python, no AI, no tokens. Logs to state/watchdog.log."""
-import fcntl, os, subprocess, sys, time
+import fcntl, json, os, subprocess, sys, time
 
 BASE = os.path.expanduser("~/workspace/custom-connectors/custom.telegram")
 STATE = os.path.join(BASE, "state")
 HB = os.path.join(STATE, "daemon_heartbeat")
 LOG = os.path.join(STATE, "watchdog.log")
-IDLE_LIMIT = 2 * 3600  # exit (and stop daemon) after 2h with no messages,
-                       # so the VM can sleep instead of being kept alive
+# Defaults let the runtime die when idle. settings.json can override:
+#   "watchdog_idle_hours": 2 (default) | 0 or "infinite" = never idle-exit
+#   "watchdog_revival_activity": false (default) | true = restarting the
+#       watchdog counts as activity, resetting the idle clock
+def load_settings():
+    try:
+        with open(os.path.join(STATE, "settings.json")) as f:
+            return json.load(f)
+    except Exception:
+        return {}
 
 def log(msg):
     line = f"[{time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime())}] {msg}"
@@ -24,9 +32,7 @@ except OSError:
     sys.exit(0)
 
 log(f"watchdog starting, pid {os.getpid()}")
-started = time.time()  # revival counts as activity: idle clock runs from
-                       # max(last message, watchdog start), else a watchdog
-                       # restarted after idle-exit kills the daemon at once
+started = time.time()
 while True:
     try:
         age = int(time.time()) - int(open(HB).read().strip())
@@ -38,8 +44,13 @@ while True:
                             if os.path.exists(os.path.join(STATE, f)))
     except Exception:
         last_activity = time.time()
-    if time.time() - max(last_activity, started) > IDLE_LIMIT:
-        log("idle over 2h, stopping daemon and watchdog so the VM can sleep")
+    cfg = load_settings()
+    idle_hours = cfg.get("watchdog_idle_hours", 2)
+    if cfg.get("watchdog_revival_activity", False):
+        last_activity = max(last_activity, started)
+    if idle_hours not in (0, "infinite", None) and \
+            time.time() - last_activity > float(idle_hours) * 3600:
+        log(f"idle over {idle_hours}h, stopping daemon and watchdog so the VM can sleep")
         subprocess.run(["pkill", "-f", "telegram_daemon.py"])
         break
     if age > 35:
