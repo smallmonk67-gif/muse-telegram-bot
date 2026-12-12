@@ -124,3 +124,6 @@ State, downloads, and logs are created at runtime under
 
 
 Watchdog idle behaviour is configurable in `state/settings.json`: `watchdog_idle_hours` (default `2`; `0` or `"infinite"` = never idle-exit) and `watchdog_revival_activity` (default `false`; `true` = restarting the watchdog resets the idle clock). Defaults let the runtime sleep when idle.
+
+
+Streaming modes (`state/settings.json` `"streaming"`, default `"off"`): `"simulated"` edits a finished reply in line by line; `"live"` has the agent send/edit chunks as it composes. No streaming is the default.
