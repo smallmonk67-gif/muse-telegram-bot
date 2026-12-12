@@ -7,7 +7,7 @@ BASE = os.path.expanduser("~/workspace/custom-connectors/custom.telegram")
 STATE = os.path.join(BASE, "state")
 HB = os.path.join(STATE, "daemon_heartbeat")
 LOG = os.path.join(STATE, "watchdog.log")
-IDLE_LIMIT = 6 * 3600  # exit (and stop daemon) after 6h with no messages,
+IDLE_LIMIT = 2 * 3600  # exit (and stop daemon) after 2h with no messages,
                        # so the VM can sleep instead of being kept alive
 
 def log(msg):
@@ -36,7 +36,7 @@ while True:
     except Exception:
         last_activity = time.time()
     if time.time() - last_activity > IDLE_LIMIT:
-        log("idle over 6h, stopping daemon and watchdog so the VM can sleep")
+        log("idle over 2h, stopping daemon and watchdog so the VM can sleep")
         subprocess.run(["pkill", "-f", "telegram_daemon.py"])
         break
     if age > 35:
