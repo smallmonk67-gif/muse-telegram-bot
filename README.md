@@ -111,6 +111,7 @@ turn per check.
 - `custom.telegram/bin/telegram.py` — Bot API helper CLI
 - `custom.telegram/bin/telegram_daemon.py` — long-polling listener
 - `custom.telegram/bin/transcribe_vosk.py` — transcription helper
+- `custom.telegram/bin/watchdog.py` — heartbeat keepalive, restarts daemon if stale (start it alongside the daemon)
 - `hooks/scripts/telegram-inbox.sh` — inbox/heartbeat watcher
 - `hooks/definitions/telegram-inbox.json` — hook definition + agent prompt
 
