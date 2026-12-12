@@ -172,6 +172,12 @@ def main():
     p.add_argument("--file", default=None, help="read article content from file")
     p.add_argument("--reply-to", type=int, default=None)
 
+    p = sub.add_parser("sendstream")
+    p.add_argument("--chat-id", required=True)
+    p.add_argument("--file", required=True, help="file with full reply text/HTML")
+    p.add_argument("--delay", type=float, default=0.8)
+    p.add_argument("--reply-to", type=int, default=None)
+
     p = sub.add_parser("sendlocation")
     p.add_argument("--chat-id", required=True)
     p.add_argument("--latitude", type=float, required=True)
@@ -304,6 +310,38 @@ def main():
         if args.reply_to is not None:
             payload["reply_to_message_id"] = args.reply_to
         result = call("sendRichMessage", payload)
+    elif args.command == "sendstream":
+        # Simulated streaming: send first chunk, edit appending chunk by
+        # chunk so the reply appears line by line, final edit is full text.
+        full = open(args.file).read().strip()
+        chunks = [c for c in re.split(r"(?<=\n)", full) if c.strip()]
+        if len(chunks) < 2:
+            chunks = [full[i:i+120] for i in range(0, len(full), 120)]
+        plain = lambda t: re.sub(r"<[^>]+>", "", t)
+        first = plain(chunks[0]).strip() or "…"
+        payload = {"chat_id": args.chat_id, "text": first}
+        if args.reply_to:
+            payload["reply_to_message_id"] = args.reply_to
+        result = call("sendMessage", payload)
+        mid = result["result"]["message_id"]
+        shown = chunks[0]
+        for chunk in chunks[1:]:
+            time.sleep(args.delay)
+            shown += chunk
+            try:
+                call("editMessageText", {"chat_id": args.chat_id,
+                                         "message_id": mid,
+                                         "text": plain(shown).strip()})
+            except Exception:
+                pass
+        time.sleep(args.delay)
+        try:
+            call("editMessageText", {"chat_id": args.chat_id,
+                                     "message_id": mid, "text": full,
+                                     "parse_mode": "HTML"})
+        except Exception:
+            call("editMessageText", {"chat_id": args.chat_id,
+                                     "message_id": mid, "text": plain(full)})
     elif args.command == "sendlocation":
         payload = {"chat_id": args.chat_id, "latitude": args.latitude,
                    "longitude": args.longitude}
