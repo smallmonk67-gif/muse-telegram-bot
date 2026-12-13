@@ -48,6 +48,32 @@ if [[ -f "$STATE_DIR/idle_shutdown" ]]; then
   fi
 fi
 if [[ "$AGE" -gt 35 ]]; then
+  # Idle check independent of the marker: if a runtime restart killed the
+  # watchdog before it could idle-exit and write the marker, the marker is
+  # stale and this hook would otherwise revive the daemon on every later
+  # runtime wake, defeating watchdog_idle_hours. Check last Telegram
+  # activity (history/inbox mtime) against the setting directly.
+  # Fails open ("revive") on any error, and respects infinite idle /
+  # watchdog_revival_activity=true settings.
+  IDLE_STATE="$(python3 -c '
+import json, os, sys
+state, now = sys.argv[1], int(sys.argv[2])
+try:
+    cfg = json.load(open(os.path.join(state, "settings.json")))
+except Exception:
+    cfg = {}
+idle = cfg.get("watchdog_idle_hours", 2)
+if idle in (0, "infinite", None) or cfg.get("watchdog_revival_activity", False):
+    print("revive"); raise SystemExit
+mtimes = [os.path.getmtime(os.path.join(state, f))
+          for f in ("history.jsonl", "inbox.jsonl")
+          if os.path.exists(os.path.join(state, f))]
+last = max(mtimes) if mtimes else now
+print("idle" if now - last > float(idle) * 3600 else "revive")
+' "$STATE_DIR" "$NOW" 2>/dev/null || echo revive)"
+  if [[ "$IDLE_STATE" == "idle" ]]; then
+    silent "telegram daemon dead but past idle window, not reviving (morning cron / main chat revives)"
+  fi
   LAST_WAKE="$(hook_state_get | jq -r '.last_daemon_dead_wake // 0')"
   case "$LAST_WAKE" in ''|*[!0-9]*) LAST_WAKE=0 ;; esac
   if [[ $(( NOW - LAST_WAKE )) -lt 60 ]]; then
